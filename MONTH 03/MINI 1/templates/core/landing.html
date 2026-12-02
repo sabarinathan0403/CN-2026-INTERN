@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}VolunteerConnect - Live Shift Planner{% endblock %}
+
+{% block content %}
+<!-- Hero Showcase with Floating Illustrations & Icon Orbs -->
+<section class="hero-grid">
+  <div>
+    <div class="hero-eyebrow">
+      <span class="live-dot"></span>
+      Live Roster Coordination • Zero Overlap &amp; Capacity Lock
+    </div>
+    <h1 class="hero-title">
+      Coordinate Community Shifts in <span class="gradient-text">Real Time</span> Without Clashes.
+    </h1>
+    <p style="font-size:1.05rem;color:var(--text-muted);max-width:560px;margin-bottom:26px;">
+      <strong>VolunteerConnect - Live Shift Planner</strong> keeps volunteers, zone leads, organizers, and admins synchronized across live vacancies, atomic seat reservations, attendance check-ins, and immutable audit logs.
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
+      <a href="{% url 'signup' %}" class="vc-btn vc-btn-primary" style="padding:13px 24px;font-size:0.96rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        Sign Up Now
+      </a>
+      <a href="{% url 'login' %}" class="vc-btn vc-btn-ghost" style="padding:13px 22px;font-size:0.96rem;">
+        Sign In / Demo Roles
+      </a>
+    </div>
+
+    <!-- Live Counters -->
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;">
+      <div class="vc-card" style="padding:14px;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--primary);">{{ stats.open_shifts }}</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);font-weight:600;">Open Shifts</div>
+      </div>
+      <div class="vc-card" style="padding:14px;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--emerald);">{{ stats.total_vacancies }}</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);font-weight:600;">Live Vacancies</div>
+      </div>
+      <div class="vc-card" style="padding:14px;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--indigo);">{{ stats.zones_count }}</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);font-weight:600;">Active Zones</div>
+      </div>
+      <div class="vc-card" style="padding:14px;">
+        <div style="font-size:1.4rem;font-weight:800;">{{ stats.active_volunteers }}</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);font-weight:600;">Volunteers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Visual Stage -->
+  <div class="hero-stage">
+    <!-- Floating Icon Orbs -->
+    <div class="floating-icon-orb float-orbit" style="top:12px;left:18px;color:#0ea5e9;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <div class="floating-icon-orb float-medium" style="top:28px;right:12px;color:#10b981;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="floating-icon-orb float-slow" style="bottom:36px;right:24px;color:#6366f1;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+
+    <!-- Main Hero Illustration -->
+    <div class="hero-main-img-wrap float-slow">
+      <img src="{% static 'images/hero_illustration.jpg' %}" alt="Volunteers coordinating live shifts">
+    </div>
+
+    <!-- Floating Verified Badge Card -->
+    <div class="floating-glass-chip float-medium" style="bottom:14px;left:-10px;">
+      <img src="{% static 'images/floating_badge.jpg' %}" alt="Verified Shift Shield" class="floating-badge-img">
+      <div>
+        <div style="font-weight:800;font-size:0.92rem;">Atomic Seat Lock</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);">Overlap &amp; capacity protected</div>
+      </div>
+    </div>
+
+    <!-- Floating Live Telemetry Chip -->
+    <div class="floating-glass-chip float-orbit" style="top:-8px;right:76px;">
+      <span class="live-dot"></span>
+      <div>
+        <div style="font-weight:800;font-size:0.86rem;">Two-Browser Sync</div>
+        <div class="mono" style="font-size:0.74rem;color:var(--emerald);">2.5s heartbeat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Role Entry Matrix -->
+<section style="margin:36px 0;">
+  <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="margin:0;font-size:1.45rem;font-weight:800;">Role-Based Entry &amp; Access</h2>
+      <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.93rem;">Every action is server-authorized and recorded in the live audit trail.</p>
+    </div>
+    <a href="{% url 'signup' %}" class="vc-btn vc-btn-emerald vc-btn-sm">Register Your Role →</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div class="vc-card vc-card-hover"><div class="vc-card-body">
+      <span class="vc-badge badge-open" style="margin-bottom:10px;">Volunteer</span>
+      <h3 style="margin:0 0 6px;font-size:1.05rem;">Self-Signup &amp; Schedule</h3>
+      <p style="margin:0;color:var(--text-muted);font-size:0.87rem;">Browse open shifts, reserve seats with overlap protection, withdraw anytime, and view notices.</p>
+    </div></div>
+    <div class="vc-card vc-card-hover"><div class="vc-card-body">
+      <span class="vc-badge badge-info" style="margin-bottom:10px;">Zone Lead</span>
+      <h3 style="margin:0 0 6px;font-size:1.05rem;">Live Zone Attendance</h3>
+      <p style="margin:0;color:var(--text-muted);font-size:0.87rem;">Manage assigned zone shifts, mark volunteer check-ins, and broadcast zone schedule alerts.</p>
+    </div></div>
+    <div class="vc-card vc-card-hover"><div class="vc-card-body">
+      <span class="vc-badge badge-indigo" style="margin-bottom:10px;">Organizer</span>
+      <h3 style="margin:0 0 6px;font-size:1.05rem;">Shift &amp; Capacity Control</h3>
+      <p style="margin:0;color:var(--text-muted);font-size:0.87rem;">Publish events/shifts, adjust capacity mid-session safely, and approve Zone Lead requests.</p>
+    </div></div>
+    <div class="vc-card vc-card-hover"><div class="vc-card-body">
+      <span class="vc-badge badge-full" style="margin-bottom:10px;">Administrator</span>
+      <h3 style="margin:0 0 6px;font-size:1.05rem;">Governance &amp; Audit</h3>
+      <p style="margin:0;color:var(--text-muted);font-size:0.87rem;">Full oversight of zones, role approvals, conflict resolution, and complete state-change logs.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- Live Shift Preview -->
+<section style="margin-top:42px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="margin:0;font-size:1.45rem;font-weight:800;">Upcoming Shifts Snapshot</h2>
+      <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.92rem;">Sign up or sign in to reserve a live seat in one click.</p>
+    </div>
+    <a href="{% url 'signup' %}" class="vc-btn vc-btn-primary vc-btn-sm">Join &amp; Reserve a Seat</a>
+  </div>
+
+  <div class="shifts-grid">
+    {% for shift in featured_shifts %}
+      <div class="vc-card vc-card-hover">
+        <div class="vc-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="mono" style="font-size:0.8rem;font-weight:700;color:var(--text-soft);">{{ shift.code }} • {{ shift.zone.name }}</span>
+            <span class="vc-badge {% if shift.status == 'OPEN' %}badge-open{% elif shift.status == 'FULL' %}badge-full{% else %}badge-closed{% endif %}">{{ shift.get_status_display }}</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:1.08rem;">{{ shift.title }}</h3>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">
+            {{ shift.event.title }} • <strong>{{ shift.role_required }}</strong>
+          </div>
+          <div class="mono" style="font-size:0.8rem;color:var(--text-soft);">
+            {{ shift.start_time|date:"M d, H:i" }} – {{ shift.end_time|date:"H:i" }}
+          </div>
+          <div class="capacity-bar">
+            <div class="capacity-fill {% if shift.active_signups >= shift.capacity %}full{% endif %}" style="width:{% widthratio shift.active_signups shift.capacity 100 %}%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;color:var(--text-muted);">
+            <span>{{ shift.active_signups }} / {{ shift.capacity }} filled</span>
+            <a href="{% url 'signup' %}" style="color:var(--primary);">Sign up to join →</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="vc-card" style="grid-column:1/-1;text-align:center;padding:36px;">
+        <p style="margin:0;color:var(--text-muted);">No shifts published yet. Run <code>python manage.py seed_data</code> or sign up as an Organizer.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

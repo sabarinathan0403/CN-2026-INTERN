@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Account | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <!-- Left Visual Panel with Floating Graphics -->
+  <div class="auth-visual-panel">
+    <!-- Floating SVG Icons -->
+    <div class="floating-icon-orb float-orbit" style="top:20px;right:24px;color:#10b981;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div class="floating-icon-orb float-medium" style="bottom:120px;right:18px;color:#6366f1;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+
+    <div>
+      <span class="vc-badge badge-open" style="margin-bottom:14px;">Instant Volunteer Onboarding</span>
+      <h1 style="margin:0 0 10px;font-size:2rem;font-weight:800;line-height:1.15;">
+        Join the <span class="gradient-text">Live Shift Roster</span>
+      </h1>
+      <p style="margin:0;color:var(--text-muted);font-size:0.95rem;">
+        Register as a Volunteer for instant shift booking, or request Zone Lead / Organizer permissions (approved by coordinators).
+      </p>
+    </div>
+
+    <div style="position:relative;margin:26px 0;text-align:center;">
+      <img src="{% static 'images/auth_graphic.jpg' %}" alt="Team Roster Collaboration" class="float-slow" style="width:100%;max-width:390px;border-radius:22px;box-shadow:var(--shadow-lg);border:1px solid var(--border);">
+      <div class="floating-glass-chip float-medium" style="bottom:-14px;left:12px;">
+        <img src="{% static 'images/floating_badge.jpg' %}" alt="Verified Badge" class="floating-badge-img" style="width:48px;height:48px;">
+        <div style="text-align:left;">
+          <div style="font-weight:800;font-size:0.84rem;">Privacy-Safe Profile</div>
+          <div style="font-size:0.75rem;color:var(--text-soft);">No Aadhaar, health, or address fields</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;">
+      <span>✓ Clash-free shift booking</span>
+      <span>✓ Live vacancy updates</span>
+      <span>✓ Full audit transparency</span>
+    </div>
+  </div>
+
+  <!-- Right Signup Card -->
+  <div class="vc-card">
+    <div class="vc-card-body" style="padding:30px;">
+      <h2 style="margin:0 0 6px;font-size:1.5rem;font-weight:800;">Create Your Account</h2>
+      <p style="margin:0 0 20px;color:var(--text-muted);font-size:0.9rem;">
+        Already registered? <a href="{% url 'login' %}" style="color:var(--primary);font-weight:700;">Sign in here</a>
+      </p>
+
+      {% if form.non_field_errors %}
+        <div style="padding:12px;border-radius:12px;background:rgba(244,63,94,0.12);color:#e11d48;font-weight:600;font-size:0.88rem;margin-bottom:16px;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate style="display:grid;gap:14px;">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="vc-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.full_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="vc-label" for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.username.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="vc-label" for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="vc-label" for="{{ form.requested_role.id_for_label }}">Account Role</label>
+            {{ form.requested_role }}
+            {% if form.requested_role.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.requested_role.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="vc-label" for="{{ form.skills.id_for_label }}">Skills / Focus</label>
+            {{ form.skills }}
+          </div>
+          <div>
+            <label class="vc-label" for="{{ form.availability_note.id_for_label }}">Availability</label>
+            {{ form.availability_note }}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="vc-label" for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.password.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="vc-label" for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}<div style="color:#e11d48;font-size:0.78rem;margin-top:4px;">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="vc-btn vc-btn-primary" style="width:100%;padding:13px;font-size:0.96rem;margin-top:6px;">
+          Create Account &amp; Enter Live Planner →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

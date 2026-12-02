@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Permission Denied (403) | {{ APP_TITLE }}{% endblock %}
+{% block content %}
+<div class="vc-card" style="max-width:580px;margin:60px auto;text-align:center;">
+  <div class="vc-card-body">
+    <div style="width:64px;height:64px;border-radius:18px;margin:0 auto 16px;background:rgba(244,63,94,0.14);color:#e11d48;display:grid;place-items:center;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h1 style="margin:0 0 8px;">403 • Access Restricted</h1>
+    <p style="color:var(--text-muted);margin-bottom:22px;">
+      Your account does not hold an approved role for this action. If you requested Zone Lead or Organizer access, an Administrator must approve it first.
+    </p>
+    <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-primary">Return to Live Planner</a>
+  </div>
+</div>
+{% endblock %}

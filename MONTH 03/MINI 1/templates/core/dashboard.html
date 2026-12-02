@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Live Shift Planner | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<!-- Top User & Role Welcome Strip -->
+<section class="vc-card" style="margin-bottom:22px;overflow:hidden;position:relative;">
+  <div class="vc-card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div style="width:52px;height:52px;border-radius:16px;background:{{ user.avatar_color }};color:#fff;font-weight:800;font-size:1.15rem;display:grid;place-items:center;box-shadow:var(--shadow-sm);">
+        {{ user.initials }}
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h1 style="margin:0;font-size:1.35rem;font-weight:800;">{{ user.display_name }}</h1>
+          <span class="vc-badge badge-indigo">{{ user.get_role_display }}</span>
+          {% if user.has_pending_role_request %}
+            <span class="vc-badge badge-full">Pending Approval: {{ user.get_requested_role_display }}</span>
+          {% endif %}
+        </div>
+        <div style="font-size:0.86rem;color:var(--text-muted);margin-top:2px;">
+          Roster ID: <span class="mono">{{ user.volunteer_profile.volunteer_code }}</span> • Real-time conflict &amp; capacity protection active
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="{% static 'images/floating_badge.jpg' %}" alt="Verified" class="floating-badge-img float-slow" style="width:46px;height:46px;">
+      {% if user.can_manage_shifts %}
+        <a href="{% url 'shift_create' %}" class="vc-btn vc-btn-primary vc-btn-sm">+ Publish New Shift</a>
+      {% endif %}
+      {% if user.can_approve_roles %}
+        <a href="{% url 'coordinator_panel' %}" class="vc-btn vc-btn-ghost vc-btn-sm">
+          Coordinator Hub
+          {% if pending_approvals_count > 0 %}
+            <span class="vc-badge badge-full">{{ pending_approvals_count }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- 4 Live KPI Cards -->
+<section class="kpi-grid">
+  <div class="vc-card vc-card-hover"><div class="vc-card-body" style="padding:18px 20px;">
+    <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Published Shifts</div>
+    <div id="kpi-total-shifts" style="font-size:1.85rem;font-weight:800;margin-top:4px;">{{ metrics.total_shifts }}</div>
+  </div></div>
+  <div class="vc-card vc-card-hover"><div class="vc-card-body" style="padding:18px 20px;">
+    <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Open For Signup</div>
+    <div id="kpi-open-shifts" style="font-size:1.85rem;font-weight:800;color:var(--emerald);margin-top:4px;">{{ metrics.open_shifts }}</div>
+  </div></div>
+  <div class="vc-card vc-card-hover"><div class="vc-card-body" style="padding:18px 20px;">
+    <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Live Vacancies</div>
+    <div id="kpi-total-vacancies" style="font-size:1.85rem;font-weight:800;color:var(--primary);margin-top:4px;">{{ metrics.total_vacancies }}</div>
+  </div></div>
+  <div class="vc-card vc-card-hover"><div class="vc-card-body" style="padding:18px 20px;">
+    <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;">My Confirmed Shifts</div>
+    <div id="kpi-my-confirmed" style="font-size:1.85rem;font-weight:800;color:var(--indigo);margin-top:4px;">{{ metrics.my_confirmed }}</div>
+  </div></div>
+</section>
+
+<!-- Server-Side Filter & Search Bar (FR-06) -->
+<section class="vc-card" style="margin-bottom:24px;">
+  <div class="vc-card-body" style="padding:16px 20px;">
+    <form id="shift-filter-form" method="get" style="display:grid;grid-template-columns:1.6fr 1fr 1fr 0.9fr auto auto;gap:10px;align-items:center;">
+      <input type="text" name="q" value="{{ filters.q }}" class="vc-input" placeholder="Search shift code, role, event, or zone...">
+
+      <select name="zone" class="vc-input">
+        <option value="">All Zones</option>
+        {% for z in zones %}
+          <option value="{{ z.id }}" {% if filters.zone == z.id|stringformat:"s" %}selected{% endif %}>{{ z.code }} • {{ z.name }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="event" class="vc-input">
+        <option value="">All Active Events</option>
+        {% for ev in events %}
+          <option value="{{ ev.id }}" {% if filters.event == ev.id|stringformat:"s" %}selected{% endif %}>{{ ev.code }} • {{ ev.title }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="status" class="vc-input">
+        <option value="">Any Status</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if filters.status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;white-space:nowrap;cursor:pointer;">
+        <input type="checkbox" name="only_available" value="1" {% if filters.only_available %}checked{% endif %}>
+        Open Only
+      </label>
+
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="vc-btn vc-btn-primary vc-btn-sm">Filter</button>
+        <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-ghost vc-btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Main Workspace Grid -->
+<div class="workspace-grid">
+  <!-- Left: Live Shift Cards -->
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:1.2rem;font-weight:800;">Live Shifts Directory</h2>
+      <span style="font-size:0.84rem;color:var(--text-soft);">{{ shifts|length }} shift{{ shifts|length|pluralize }} shown</span>
+    </div>
+
+    {% if shifts %}
+      <div class="shifts-grid">
+        {% for shift in shifts %}
+          <article class="vc-card vc-card-hover" data-shift-card="{{ shift.id }}">
+            <div class="vc-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                <span style="display:inline-flex;align-items:center;gap:6px;font-size:0.79rem;font-weight:700;color:var(--text-soft);">
+                  <span style="width:9px;height:9px;border-radius:50%;background:{{ shift.zone.color }};"></span>
+                  <span class="mono">{{ shift.code }}</span> • {{ shift.zone.name }}
+                </span>
+                <span data-shift-status-badge class="vc-badge {% if shift.status == 'OPEN' %}badge-open{% elif shift.status == 'FULL' %}badge-full{% else %}badge-closed{% endif %}">
+                  {{ shift.get_status_display }}
+                </span>
+              </div>
+
+              <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:800;">
+                <a href="{% url 'shift_detail' shift.id %}" style="text-decoration:none;">{{ shift.title }}</a>
+              </h3>
+              <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+                {{ shift.event.title }} • <strong>{{ shift.role_required }}</strong>
+              </div>
+
+              <div class="mono" style="font-size:0.8rem;color:var(--text-soft);display:flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {{ shift.start_time|date:"M d, H:i" }} – {{ shift.end_time|date:"H:i" }}
+              </div>
+
+              <div class="capacity-bar">
+                <div data-shift-bar class="capacity-fill {% if shift.live_vacancies == 0 %}full{% endif %}" style="width:{{ shift.live_fill_pct }}%;"></div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span data-shift-occupancy style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">
+                  {{ shift.active_signups }} / {{ shift.capacity }} filled ({{ shift.live_vacancies }} left)
+                </span>
+                <span class="mono" style="font-size:0.74rem;color:var(--text-soft);">v{{ shift.version }}</span>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div
+                  data-shift-action-wrap
+                  data-signup-url="{% url 'shift_signup' shift.id %}"
+                  data-withdraw-url="{% url 'shift_withdraw' shift.id %}"
+                >
+                  {% if shift.is_signed_up %}
+                    <button type="button" class="vc-btn vc-btn-danger vc-btn-sm" data-live-action
+                      onclick="window.vcShiftAction('{% url 'shift_withdraw' shift.id %}', 'withdraw', {{ shift.id }})">
+                      Withdraw Seat
+                    </button>
+                  {% elif shift.status == 'OPEN' and shift.live_vacancies > 0 %}
+                    <button type="button" class="vc-btn vc-btn-emerald vc-btn-sm" data-live-action
+                      onclick="window.vcShiftAction('{% url 'shift_signup' shift.id %}', 'signup', {{ shift.id }})">
+                      Sign Up Live
+                    </button>
+                  {% else %}
+                    <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm" disabled>
+                      {{ shift.get_status_display }}
+                    </button>
+                  {% endif %}
+                </div>
+
+                <a href="{% url 'shift_detail' shift.id %}" class="vc-btn vc-btn-ghost vc-btn-sm">
+                  Roster &amp; Details →
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Clear Empty State (FR-06) -->
+      <div class="vc-card" style="text-align:center;padding:42px 24px;">
+        <img src="{% static 'images/auth_graphic.jpg' %}" alt="No matching shifts" class="float-slow" style="width:150px;height:150px;object-fit:cover;border-radius:24px;margin-bottom:14px;box-shadow:var(--shadow-md);">
+        <h3 style="margin:0 0 6px;">No Shifts Match Your Filters</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;max-width:420px;margin:0 auto 18px;">
+          Try clearing your search query or switching zone/status filters to see all available shifts.
+        </p>
+        <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-primary vc-btn-sm">Show All Shifts</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sidebar: My Schedule, Live Notices & Audit Pulse -->
+  <aside style="display:flex;flex-direction:column;gap:18px;">
+    <!-- My Schedule -->
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">My Confirmed Schedule</h3>
+        {% if my_signups %}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for sg in my_signups %}
+              <div style="padding:12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mono" style="font-size:0.75rem;font-weight:700;color:var(--primary);">{{ sg.shift.code }}</span>
+                  <span class="vc-badge badge-open">{{ sg.attendance.get_status_display|default:"Confirmed" }}</span>
+                </div>
+                <div style="font-weight:700;font-size:0.9rem;margin-top:4px;">
+                  <a href="{% url 'shift_detail' sg.shift.id %}">{{ sg.shift.title }}</a>
+                </div>
+                <div class="mono" style="font-size:0.76rem;color:var(--text-soft);margin-top:2px;">
+                  {{ sg.shift.start_time|date:"M d, H:i" }}–{{ sg.shift.end_time|date:"H:i" }} • {{ sg.shift.zone.name }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="margin:0;color:var(--text-soft);font-size:0.87rem;">
+            You have no confirmed shifts yet. Click <strong>Sign Up Live</strong> on any open shift card.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Live Announcements -->
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Live Schedule Notices</h3>
+          <span class="live-dot"></span>
+        </div>
+        <div id="live-announcements-list">
+          {% for ann in announcements %}
+            <div style="padding:12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border);margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="vc-badge {% if ann.priority == 'URGENT' %}badge-closed{% elif ann.priority == 'SCHEDULE_CHANGE' %}badge-full{% else %}badge-info{% endif %}">
+                  {{ ann.get_priority_display }}
+                </span>
+                <span class="mono" style="font-size:0.74rem;color:var(--text-soft);">{{ ann.created_at|date:"H:i:s" }}</span>
+              </div>
+              <div style="font-weight:700;font-size:0.9rem;">{{ ann.title }}</div>
+              <div style="font-size:0.83rem;color:var(--text-muted);margin-top:3px;">{{ ann.message }}</div>
+            </div>
+          {% empty %}
+            <p style="margin:0;color:var(--text-soft);font-size:0.87rem;">No announcements posted.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Audit Trail -->
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Recent Audit Pulse</h3>
+          <a href="{% url 'audit_logs' %}" style="font-size:0.8rem;font-weight:700;color:var(--primary);">View All →</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          {% for log in recent_audits %}
+            <div style="font-size:0.8rem;padding:8px 10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;gap:6px;">
+                <strong class="mono">{{ log.action }}</strong>
+                <span class="vc-badge {% if log.result == 'SUCCESS' %}badge-open{% else %}badge-closed{% endif %}">{{ log.result }}</span>
+              </div>
+              <div style="color:var(--text-muted);margin-top:2px;">{{ log.actor_username }} • {{ log.entity_id }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign In | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <!-- Visual Panel -->
+  <div class="auth-visual-panel">
+    <div class="floating-icon-orb float-orbit" style="top:22px;right:22px;color:#0ea5e9;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    </div>
+
+    <div>
+      <span class="vc-badge badge-info" style="margin-bottom:12px;">Role-Based Authentication</span>
+      <h1 style="margin:0 0 10px;font-size:1.95rem;font-weight:800;">
+        Welcome Back to <span class="gradient-text">VolunteerConnect</span>
+      </h1>
+      <p style="margin:0;color:var(--text-muted);font-size:0.94rem;">
+        Test two-browser real-time synchronization by signing in with two different roles side-by-side.
+      </p>
+    </div>
+
+    <div style="text-align:center;position:relative;margin:22px 0;">
+      <img src="{% static 'images/hero_illustration.jpg' %}" alt="Live Shift Coordination" class="float-slow" style="width:100%;max-width:370px;border-radius:22px;box-shadow:var(--shadow-lg);border:1px solid var(--border);">
+      <div class="floating-glass-chip float-medium" style="bottom:-10px;right:8px;">
+        <img src="{% static 'images/floating_badge.jpg' %}" alt="Badge" class="floating-badge-img" style="width:46px;height:46px;">
+        <div style="text-align:left;">
+          <div style="font-weight:800;font-size:0.84rem;">CSRF &amp; Session Secured</div>
+          <div style="font-size:0.75rem;color:var(--text-soft);">PBKDF2 hashed credentials</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synthetic Demo Quick-Fill Helper -->
+    <div>
+      <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);margin-bottom:8px;">
+        Seeded Synthetic Demo Accounts (Click to Autofill)
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm demo-fill" data-user="vol_ananya">Volunteer (Ananya)</button>
+        <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm demo-fill" data-user="vol_rohan">Volunteer (Rohan)</button>
+        <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm demo-fill" data-user="lead_priya">Zone Lead (Priya)</button>
+        <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm demo-fill" data-user="org_arjun">Organizer (Arjun)</button>
+        <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm demo-fill" data-user="admin_maya">Admin (Maya)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Form Card -->
+  <div class="vc-card">
+    <div class="vc-card-body" style="padding:32px;">
+      <h2 style="margin:0 0 6px;font-size:1.5rem;font-weight:800;">Sign In</h2>
+      <p style="margin:0 0 22px;color:var(--text-muted);font-size:0.9rem;">
+        New volunteer or coordinator? <a href="{% url 'signup' %}" style="color:var(--primary);font-weight:700;">Create an account</a>
+      </p>
+
+      {% if form.non_field_errors %}
+        <div style="padding:12px;border-radius:12px;background:rgba(244,63,94,0.12);color:#e11d48;font-weight:600;font-size:0.88rem;margin-bottom:16px;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" style="display:grid;gap:16px;">
+        {% csrf_token %}
+        <div>
+          <label class="vc-label" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+        </div>
+        <div>
+          <label class="vc-label" for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="vc-btn vc-btn-primary" style="width:100%;padding:13px;font-size:0.96rem;">
+          Sign In to Live Planner →
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll(".demo-fill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("id_username").value = btn.dataset.user;
+      document.getElementById("id_password").value = "DemoPass!2026";
+      window.vcToast(`Filled credentials for ${btn.dataset.user}`, "info");
+    });
+  });
+</script>
+{% endblock %}

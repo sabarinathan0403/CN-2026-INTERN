@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Shift{% else %}Publish Shift{% endif %} | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto;">
+  <div style="margin-bottom:14px;">
+    <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-ghost vc-btn-sm">← Back to Live Planner</a>
+  </div>
+  <div class="vc-card">
+    <div class="vc-card-body" style="padding:28px;">
+      <h1 style="margin:0 0 6px;font-size:1.45rem;font-weight:800;">
+        {% if mode == 'edit' %}Edit Shift {{ shift.code }}{% else %}Publish New Shift{% endif %}
+      </h1>
+      <p style="margin:0 0 20px;color:var(--text-muted);font-size:0.9rem;">
+        Published shifts become immediately visible across all connected browsers.
+      </p>
+
+      {% if form.non_field_errors %}
+        <div style="padding:12px;border-radius:12px;background:rgba(244,63,94,0.12);color:#e11d48;font-weight:600;margin-bottom:16px;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" style="display:grid;gap:14px;">
+        {% csrf_token %}
+        {% for field in form %}
+          <div>
+            <label class="vc-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div style="color:#e11d48;font-size:0.8rem;margin-top:4px;">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="vc-btn vc-btn-primary" style="margin-top:6px;">
+          {% if mode == 'edit' %}Save Shift Updates{% else %}Publish Shift Live{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Audit History | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+  <div>
+    <h1 style="margin:0;font-size:1.55rem;font-weight:800;">Immutable Audit History (FR-07)</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.92rem;">Every accepted, rejected, and conflicting roster transition with actor, timestamp, old/new state, and result.</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-ghost vc-btn-sm">← Live Planner</a>
+</div>
+
+<div class="vc-card" style="margin-bottom:20px;">
+  <div class="vc-card-body" style="padding:16px 20px;">
+    <form method="get" style="display:grid;grid-template-columns:1.5fr 1fr 1fr auto auto;gap:10px;align-items:center;">
+      <input type="text" name="q" value="{{ filters.q }}" class="vc-input" placeholder="Search actor, entity code, action, or reason...">
+      <input type="text" name="action" value="{{ filters.action }}" class="vc-input" placeholder="Action (e.g. CAPACITY_UPDATED)">
+      <select name="result" class="vc-input">
+        <option value="">All Results</option>
+        {% for code, label in result_choices %}
+          <option value="{{ code }}" {% if filters.result == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="vc-btn vc-btn-primary vc-btn-sm">Filter</button>
+      <a href="{% url 'audit_logs' %}" class="vc-btn vc-btn-ghost vc-btn-sm">Reset</a>
+    </form>
+  </div>
+</div>
+
+<div class="vc-card">
+  <div class="vc-card-body">
+    {% if logs %}
+      <div class="vc-table-wrap">
+        <table class="vc-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Entity</th>
+              <th>Result</th>
+              <th>Old → New State</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td class="mono" style="font-size:0.78rem;white-space:nowrap;">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+                <td class="mono" style="font-weight:700;font-size:0.82rem;">{{ log.action }}</td>
+                <td>{{ log.actor_username }}</td>
+                <td class="mono" style="font-size:0.8rem;">{{ log.entity_type }}:{{ log.entity_id }}</td>
+                <td>
+                  <span class="vc-badge {% if log.result == 'SUCCESS' %}badge-open{% elif log.result == 'CONFLICT' %}badge-full{% else %}badge-closed{% endif %}">
+                    {{ log.result }}
+                  </span>
+                </td>
+                <td class="mono" style="font-size:0.74rem;max-width:280px;">
+                  <div><span style="color:var(--text-soft);">old:</span> {{ log.old_state }}</div>
+                  <div><span style="color:var(--primary);">new:</span> {{ log.new_state }}</div>
+                </td>
+                <td style="font-size:0.84rem;color:var(--text-muted);">{{ log.reason }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="margin:0;color:var(--text-soft);">No audit log entries match the selected filters.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

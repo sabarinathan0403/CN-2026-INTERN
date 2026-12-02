@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Profile | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="auth-split" style="padding-top:10px;">
+  <div class="vc-card">
+    <div class="vc-card-body" style="padding:28px;text-align:center;">
+      <img src="{% static 'images/floating_badge.jpg' %}" alt="Verified Profile" class="floating-badge-img float-slow" style="width:92px;height:92px;margin-bottom:14px;">
+      <h1 style="margin:0 0 6px;font-size:1.5rem;font-weight:800;">{{ user.display_name }}</h1>
+      <div class="mono" style="color:var(--text-soft);font-size:0.86rem;margin-bottom:12px;">
+        @{{ user.username }} • {{ volunteer.volunteer_code }}
+      </div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+        <span class="vc-badge badge-indigo">{{ user.get_role_display }}</span>
+        <span class="vc-badge badge-open">{{ volunteer.get_badge_tier_display }}</span>
+        {% if user.has_pending_role_request %}
+          <span class="vc-badge badge-full">Pending: {{ user.get_requested_role_display }}</span>
+        {% endif %}
+      </div>
+      <div class="vc-card" style="background:var(--bg-subtle);padding:14px;">
+        <div style="font-size:1.6rem;font-weight:800;color:var(--emerald);">{{ completed_count }}</div>
+        <div style="font-size:0.8rem;color:var(--text-soft);font-weight:700;">Completed Shifts Verified</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vc-card">
+    <div class="vc-card-body" style="padding:28px;">
+      <h2 style="margin:0 0 6px;font-size:1.35rem;font-weight:800;">Operational Profile</h2>
+      <p style="margin:0 0 18px;color:var(--text-muted);font-size:0.88rem;">Only non-sensitive operational skills and availability are stored.</p>
+      <form method="post" style="display:grid;gap:14px;">
+        {% csrf_token %}
+        <div>
+          <label class="vc-label">Display Name</label>
+          <input type="text" name="full_name" value="{{ user.full_name }}" class="vc-input" required>
+        </div>
+        <div>
+          <label class="vc-label">Skills &amp; Certifications</label>
+          <input type="text" name="skills" value="{{ volunteer.skills }}" class="vc-input">
+        </div>
+        <div>
+          <label class="vc-label">Availability Note</label>
+          <input type="text" name="availability_note" value="{{ volunteer.availability_note }}" class="vc-input">
+        </div>
+        <button type="submit" class="vc-btn vc-btn-primary">Save Profile</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

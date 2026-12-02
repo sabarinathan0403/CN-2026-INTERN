@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Coordinator Hub | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0;font-size:1.55rem;font-weight:800;">Coordinator &amp; Role Approval Hub</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.92rem;">Approve elevated roles, launch events &amp; zones, and broadcast live schedule alerts.</p>
+  </div>
+  <a href="{% url 'shift_create' %}" class="vc-btn vc-btn-primary">+ Publish Shift</a>
+</div>
+
+<!-- Pending Role Approvals -->
+<section class="vc-card" style="margin-bottom:22px;">
+  <div class="vc-card-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:1.15rem;font-weight:800;">Pending Role Approvals</h2>
+      <span class="vc-badge badge-full">{{ pending_users|length }} pending</span>
+    </div>
+
+    {% if pending_users %}
+      <div class="vc-table-wrap">
+        <table class="vc-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Current Role</th>
+              <th>Requested Role</th>
+              <th>Skills</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in pending_users %}
+              <tr>
+                <td>
+                  <strong>{{ u.display_name }}</strong>
+                  <div class="mono" style="font-size:0.76rem;color:var(--text-soft);">@{{ u.username }}</div>
+                </td>
+                <td><span class="vc-badge badge-info">{{ u.get_role_display }}</span></td>
+                <td><span class="vc-badge badge-full">{{ u.get_requested_role_display }}</span></td>
+                <td style="font-size:0.84rem;color:var(--text-muted);">{{ u.volunteer_profile.skills|default:"-" }}</td>
+                <td>
+                  <div style="display:flex;gap:8px;">
+                    <form method="post" action="{% url 'role_decision' u.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="decision" value="approve">
+                      <button type="submit" class="vc-btn vc-btn-emerald vc-btn-sm">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'role_decision' u.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="decision" value="reject">
+                      <button type="submit" class="vc-btn vc-btn-danger vc-btn-sm">Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="margin:0;color:var(--text-soft);font-size:0.9rem;">All role requests have been reviewed.</p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 3 Creation Cards: Announcement, Event, Zone -->
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-bottom:24px;">
+  <div class="vc-card"><div class="vc-card-body">
+    <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Broadcast Live Announcement</h3>
+    <form method="post" style="display:grid;gap:10px;">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="notice">
+      {{ announcement_form.as_p }}
+      <button type="submit" class="vc-btn vc-btn-primary vc-btn-sm">Send Live Notice</button>
+    </form>
+  </div></div>
+
+  <div class="vc-card"><div class="vc-card-body">
+    <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Create Community Event</h3>
+    <form method="post" style="display:grid;gap:10px;">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="event">
+      {{ event_form.as_p }}
+      <button type="submit" class="vc-btn vc-btn-emerald vc-btn-sm">Create Event</button>
+    </form>
+  </div></div>
+
+  <div class="vc-card"><div class="vc-card-body">
+    <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Create Venue Zone</h3>
+    <form method="post" style="display:grid;gap:10px;">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="zone">
+      {{ zone_form.as_p }}
+      <button type="submit" class="vc-btn vc-btn-ghost vc-btn-sm">Add Zone</button>
+    </form>
+  </div></div>
+</section>
+
+<!-- Directory Summary -->
+<section class="vc-card">
+  <div class="vc-card-body">
+    <h2 style="margin:0 0 12px;font-size:1.15rem;font-weight:800;">Active Roster &amp; Role Directory</h2>
+    <div class="vc-table-wrap">
+      <table class="vc-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Skills</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in all_users %}
+            <tr>
+              <td class="mono">{{ u.volunteer_profile.volunteer_code|default:"-" }}</td>
+              <td><strong>{{ u.display_name }}</strong> <span class="mono" style="font-size:0.76rem;color:var(--text-soft);">@{{ u.username }}</span></td>
+              <td><span class="vc-badge badge-indigo">{{ u.get_role_display }}</span></td>
+              <td>
+                {% if u.role_approved %}
+                  <span class="vc-badge badge-open">Approved</span>
+                {% else %}
+                  <span class="vc-badge badge-full">Pending {{ u.get_requested_role_display }}</span>
+                {% endif %}
+              </td>
+              <td style="font-size:0.84rem;color:var(--text-muted);">{{ u.volunteer_profile.skills|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

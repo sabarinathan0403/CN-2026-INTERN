@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Server Error (500) | {{ APP_TITLE }}{% endblock %}
+{% block content %}
+<div class="vc-card" style="max-width:580px;margin:60px auto;text-align:center;">
+  <div class="vc-card-body">
+    <h1 style="margin:0 0 8px;">Something Went Wrong</h1>
+    <p style="color:var(--text-muted);margin-bottom:22px;">
+      An unexpected error occurred while processing your request. No partial shift assignments were saved.
+    </p>
+    <a href="{% url 'landing' %}" class="vc-btn vc-btn-primary">Back to Safety</a>
+  </div>
+</div>
+{% endblock %}

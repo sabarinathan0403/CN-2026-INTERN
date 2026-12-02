@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ shift.code }} • {{ shift.title }} | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+  <a href="{% url 'dashboard' %}" class="vc-btn vc-btn-ghost vc-btn-sm">← Back to Live Planner</a>
+</div>
+
+<div class="workspace-grid">
+  <!-- Left: Shift Overview & Confirmed Roster -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+          <div>
+            <span class="mono" style="font-size:0.82rem;font-weight:700;color:var(--primary);">{{ shift.code }} • {{ shift.zone.code }} {{ shift.zone.name }}</span>
+            <h1 style="margin:4px 0 6px;font-size:1.6rem;font-weight:800;">{{ shift.title }}</h1>
+            <div style="color:var(--text-muted);font-size:0.93rem;">
+              Event: <strong>{{ shift.event.title }}</strong> • Role: <strong>{{ shift.role_required }}</strong>
+            </div>
+          </div>
+          <span class="vc-badge {% if shift.status == 'OPEN' %}badge-open{% elif shift.status == 'FULL' %}badge-full{% else %}badge-closed{% endif %}" style="font-size:0.85rem;padding:6px 14px;">
+            {{ shift.get_status_display }} (v{{ shift.version }})
+          </span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+          <span class="mono">Start: {{ shift.start_time|date:"Y-m-d H:i" }}</span>
+          <span class="mono">End: {{ shift.end_time|date:"Y-m-d H:i" }}</span>
+          <span>Zone Lead: <strong>{{ shift.zone.lead.display_name|default:"Unassigned" }}</strong></span>
+        </div>
+
+        <div class="capacity-bar">
+          <div class="capacity-fill {% if shift.vacancies == 0 %}full{% endif %}" style="width:{{ shift.fill_percentage }}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:10px;">
+          <strong>{{ shift.confirmed_count }} / {{ shift.capacity }} Confirmed ({{ shift.vacancies }} vacancies)</strong>
+          <div style="display:flex;gap:10px;">
+            {% if user_signed_up %}
+              <form method="post" action="{% url 'shift_withdraw' shift.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'shift_detail' shift.id %}">
+                <button type="submit" class="vc-btn vc-btn-danger vc-btn-sm">Withdraw From Shift</button>
+              </form>
+            {% elif shift.status == 'OPEN' and shift.vacancies > 0 %}
+              <form method="post" action="{% url 'shift_signup' shift.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'shift_detail' shift.id %}">
+                <button type="submit" class="vc-btn vc-btn-emerald vc-btn-sm">Reserve My Seat</button>
+              </form>
+            {% endif %}
+            {% if can_edit_this_shift %}
+              <a href="{% url 'shift_edit' shift.id %}" class="vc-btn vc-btn-ghost vc-btn-sm">Edit Details</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmed Volunteers & Attendance Table -->
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <h2 style="margin:0 0 14px;font-size:1.15rem;font-weight:800;">Confirmed Shift Roster &amp; Attendance</h2>
+        {% if confirmed_signups %}
+          <div class="vc-table-wrap">
+            <table class="vc-table">
+              <thead>
+                <tr>
+                  <th>Signup</th>
+                  <th>Volunteer</th>
+                  <th>Skills</th>
+                  <th>Attendance</th>
+                  {% if can_edit_this_shift %}<th>Mark Attendance</th>{% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for sg in confirmed_signups %}
+                  <tr>
+                    <td class="mono">{{ sg.code }}</td>
+                    <td>
+                      <strong>{{ sg.volunteer.user.display_name }}</strong>
+                      <div class="mono" style="font-size:0.75rem;color:var(--text-soft);">{{ sg.volunteer.volunteer_code }}</div>
+                    </td>
+                    <td style="font-size:0.84rem;color:var(--text-muted);">{{ sg.volunteer.skills }}</td>
+                    <td>
+                      <span class="vc-badge {% if sg.attendance.status == 'CHECKED_IN' or sg.attendance.status == 'COMPLETED' %}badge-open{% elif sg.attendance.status == 'NO_SHOW' %}badge-closed{% else %}badge-info{% endif %}">
+                        {{ sg.attendance.get_status_display }}
+                      </span>
+                    </td>
+                    {% if can_edit_this_shift %}
+                      <td>
+                        <form method="post" action="{% url 'attendance_mark' sg.id %}" style="display:flex;gap:6px;align-items:center;">
+                          {% csrf_token %}
+                          <input type="hidden" name="next" value="{% url 'shift_detail' shift.id %}">
+                          <select name="status" class="vc-input" style="padding:6px 10px;font-size:0.8rem;min-width:130px;">
+                            {% for code, label in attendance_choices %}
+                              <option value="{{ code }}" {% if sg.attendance.status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                          </select>
+                          <button type="submit" class="vc-btn vc-btn-primary vc-btn-sm">Save</button>
+                        </form>
+                      </td>
+                    {% endif %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="margin:0;color:var(--text-soft);">No volunteers confirmed for this shift yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Mid-Session Capacity Adjuster & Shift Audit Trail -->
+  <aside style="display:flex;flex-direction:column;gap:18px;">
+    {% if can_edit_this_shift %}
+      <div class="vc-card">
+        <div class="vc-card-body">
+          <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;">Live Capacity Control</h3>
+          <p style="margin:0 0 14px;font-size:0.84rem;color:var(--text-muted);">
+            Adjust headcount mid-session with optimistic version locking (<span class="mono">v{{ shift.version }}</span>) and preserved audit history.
+          </p>
+          <form method="post" action="{% url 'shift_capacity' shift.id %}" style="display:grid;gap:10px;">
+            {% csrf_token %}
+            <input type="hidden" name="version" value="{{ shift.version }}">
+            <div>
+              <label class="vc-label">Target Capacity (Confirmed: {{ shift.confirmed_count }})</label>
+              <input type="number" name="capacity" min="1" max="500" value="{{ shift.capacity }}" class="vc-input" required>
+            </div>
+            <button type="submit" class="vc-btn vc-btn-primary vc-btn-sm">Update Capacity Safely</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="vc-card">
+      <div class="vc-card-body">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:800;">Shift Audit Trail</h3>
+        {% if shift_audits %}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for log in shift_audits %}
+              <div style="padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);font-size:0.8rem;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <strong class="mono">{{ log.action }}</strong>
+                  <span class="vc-badge {% if log.result == 'SUCCESS' %}badge-open{% else %}badge-closed{% endif %}">{{ log.result }}</span>
+                </div>
+                <div style="color:var(--text-muted);margin-top:3px;">By {{ log.actor_username }} • {{ log.created_at|date:"M d, H:i:s" }}</div>
+                {% if log.reason %}<div style="color:var(--text-soft);margin-top:2px;">{{ log.reason }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="margin:0;color:var(--text-soft);font-size:0.86rem;">No audit events recorded for this shift yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
